@@ -21,10 +21,11 @@ export function detectFileType(filename: string, mimeType: string): FileType {
 }
 
 export async function extractTextFromPDF(buffer: Buffer): Promise<string> {
-  // Dynamic import to avoid pdf-parse loading test files at build time
-  const pdfParse = (await import("pdf-parse")).default;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = await (pdfParse as any)(buffer);
+  // Use the lib file directly to avoid pdf-parse's index.js test mode
+  // which tries to read a test PDF file at import time
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const pdfParse = require("pdf-parse/lib/pdf-parse.js");
+  const data = await pdfParse(buffer);
   return data.text;
 }
 
